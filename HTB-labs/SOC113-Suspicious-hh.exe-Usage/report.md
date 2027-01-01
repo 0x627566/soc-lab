@@ -28,4 +28,4 @@
 
 2. Malware analysis: `Non-malicious` | Quarantined: `Not Quarantined`
 
-**Alert Classification:** False Positiv
+**Alert Classification:** False Positive

